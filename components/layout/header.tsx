@@ -1,8 +1,9 @@
 "use client";
 
-import { Bell, Moon, Sun, Search } from "lucide-react";
+import { Bell, Moon, Sun, Search, Menu } from "lucide-react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -12,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useNotifications } from "@/hooks/use-notifications";
+import { useSidebar } from "@/components/providers/sidebar-provider";
 import { cn, formatRelativeTime } from "@/lib/utils";
 
 interface HeaderProps {
@@ -21,15 +23,30 @@ interface HeaderProps {
 export function Header({ title }: HeaderProps) {
   const { setTheme } = useTheme();
   const { data: notifData } = useNotifications();
+  const { toggle } = useSidebar();
+  const pathname = usePathname();
+  const workspaceId = pathname.match(/\/workspace\/([^/]+)/)?.[1];
   const unreadCount = notifData?.unreadCount ?? 0;
 
   return (
-    <header className="flex h-16 items-center justify-between border-b bg-card px-6">
+    <header className="flex h-16 items-center gap-3 border-b bg-card px-4 md:px-6">
+      {/* Hamburger — mobile only */}
+      <Button
+        variant="ghost"
+        size="icon"
+        className="shrink-0 md:hidden"
+        onClick={toggle}
+        aria-label="Open menu"
+      >
+        <Menu className="h-5 w-5" />
+      </Button>
+
       {title && (
-        <h1 className="text-lg font-semibold text-foreground">{title}</h1>
+        <h1 className="text-base font-semibold text-foreground truncate md:text-lg">{title}</h1>
       )}
 
-      <div className="flex flex-1 items-center gap-3 md:max-w-sm">
+      {/* Search — hidden on small screens */}
+      <div className="hidden sm:flex flex-1 items-center md:max-w-sm">
         <div className="relative flex-1">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
@@ -39,11 +56,11 @@ export function Header({ title }: HeaderProps) {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 ml-4">
+      <div className="flex items-center gap-2 ml-auto">
         {/* Notifications bell */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="relative">
+            <Button variant="ghost" size="icon" className="relative shrink-0">
               <Bell className="h-5 w-5" />
               {unreadCount > 0 && (
                 <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-destructive-foreground">
@@ -69,7 +86,7 @@ export function Header({ title }: HeaderProps) {
               (notifData.notifications as any[]).slice(0, 5).map((n) => (
                 <DropdownMenuItem key={n.id} asChild>
                   <Link
-                    href={n.taskId ? `/tasks/${n.taskId}` : "/notifications"}
+                    href={workspaceId ? `/workspace/${workspaceId}/notifications` : "/notifications"}
                     className={cn("flex flex-col gap-0.5 px-3 py-2 cursor-pointer", !n.read && "bg-primary/5")}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -90,7 +107,7 @@ export function Header({ title }: HeaderProps) {
         {/* Theme toggle */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon">
+            <Button variant="ghost" size="icon" className="shrink-0">
               <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
               <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
               <span className="sr-only">Toggle theme</span>

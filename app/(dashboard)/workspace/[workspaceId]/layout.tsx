@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getAuth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { Sidebar } from "@/components/layout/sidebar";
+import { SidebarProvider } from "@/components/providers/sidebar-provider";
 
 interface WorkspaceLayoutProps {
   children: React.ReactNode;
@@ -21,11 +22,13 @@ export default async function WorkspaceLayout({ children, params }: WorkspaceLay
   if (!member) redirect("/");
 
   return (
-    <div className="flex h-screen overflow-hidden">
-      <Sidebar workspaceId={params.workspaceId} />
-      <div className="flex flex-1 flex-col overflow-hidden">
-        {children}
+    <SidebarProvider>
+      <div className="flex h-screen overflow-hidden">
+        <Sidebar workspaceId={params.workspaceId} />
+        <div className="flex flex-1 flex-col overflow-hidden min-w-0">
+          {children}
+        </div>
       </div>
-    </div>
+    </SidebarProvider>
   );
 }

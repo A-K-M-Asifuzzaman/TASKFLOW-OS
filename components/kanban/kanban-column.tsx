@@ -37,7 +37,7 @@ export function KanbanColumn({
   return (
     <div
       className={cn(
-        "flex flex-col w-72 shrink-0 rounded-xl bg-muted/40 transition-colors",
+        "flex flex-col w-[280px] md:w-72 shrink-0 rounded-xl bg-muted/40 transition-colors",
         isOver && "bg-primary/5 ring-2 ring-primary ring-offset-2 ring-offset-background"
       )}
     >

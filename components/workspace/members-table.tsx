@@ -99,15 +99,16 @@ export function MembersTable({ workspace, currentUserId }: MembersTableProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
           <h2 className="text-xl font-semibold">Team Members</h2>
-          <p className="text-sm text-muted-foreground">{members.length} member{members.length !== 1 ? "s" : ""} in {workspace.name}</p>
+          <p className="text-sm text-muted-foreground truncate">{members.length} member{members.length !== 1 ? "s" : ""} in {workspace.name}</p>
         </div>
         {isOwnerOrAdmin && (
-          <Button onClick={() => setInviteOpen(true)} className="gap-2">
+          <Button onClick={() => setInviteOpen(true)} className="shrink-0 gap-2">
             <UserPlus className="h-4 w-4" />
-            Invite Member
+            <span className="hidden sm:inline">Invite Member</span>
+            <span className="sm:hidden">Invite</span>
           </Button>
         )}
       </div>
@@ -118,21 +119,27 @@ export function MembersTable({ workspace, currentUserId }: MembersTableProps) {
             {members.map((member) => {
               const RoleIcon = ROLE_ICONS[member.role as keyof typeof ROLE_ICONS] ?? User;
               return (
-                <div key={member.id} className="flex items-center gap-4 px-6 py-4">
-                  <Avatar className="h-10 w-10">
+                <div key={member.id} className="flex items-center gap-3 px-4 py-3 md:gap-4 md:px-6 md:py-4">
+                  <Avatar className="h-9 w-9 shrink-0 md:h-10 md:w-10">
                     <AvatarImage src={member.user.image ?? ""} />
                     <AvatarFallback>{getInitials(member.user.name)}</AvatarFallback>
                   </Avatar>
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium truncate">{member.user.name ?? "Unknown"}</p>
-                    <p className="text-sm text-muted-foreground truncate">{member.user.email}</p>
+                    <p className="font-medium truncate text-sm md:text-base">{member.user.name ?? "Unknown"}</p>
+                    <p className="text-xs text-muted-foreground truncate">{member.user.email}</p>
                   </div>
                   <Badge
                     variant="outline"
-                    className={`border-0 gap-1 ${ROLE_COLORS[member.role as keyof typeof ROLE_COLORS]}`}
+                    className={`hidden sm:flex border-0 gap-1 ${ROLE_COLORS[member.role as keyof typeof ROLE_COLORS]}`}
                   >
                     <RoleIcon className="h-3 w-3" />
                     {member.role.charAt(0) + member.role.slice(1).toLowerCase()}
+                  </Badge>
+                  <Badge
+                    variant="outline"
+                    className={`sm:hidden border-0 ${ROLE_COLORS[member.role as keyof typeof ROLE_COLORS]}`}
+                  >
+                    <RoleIcon className="h-3 w-3" />
                   </Badge>
                   {isOwnerOrAdmin &&
                     member.user.id !== currentUserId &&

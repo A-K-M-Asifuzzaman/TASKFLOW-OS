@@ -19,7 +19,7 @@ export default async function MembersPage({ params }: PageProps) {
   return (
     <div className="flex flex-col flex-1 overflow-hidden">
       <Header title="Members" />
-      <main className="flex-1 overflow-y-auto p-6">
+      <main className="flex-1 overflow-y-auto p-4 md:p-6">
         <MembersTable
           workspace={workspace as any}
           currentUserId={session.user.id}

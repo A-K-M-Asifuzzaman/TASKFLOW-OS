@@ -21,7 +21,7 @@ export default async function ProjectKanbanPage({ params }: PageProps) {
     <div className="flex flex-col flex-1 overflow-hidden">
       <Header />
       <ProjectHeader project={project} workspaceId={params.workspaceId} />
-      <main className="flex-1 overflow-hidden p-6">
+      <main className="flex-1 overflow-hidden p-4 md:p-6">
         <KanbanBoard
           initialTasks={project.tasks as any}
           projectId={params.projectId}

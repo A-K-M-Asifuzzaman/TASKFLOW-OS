@@ -18,7 +18,7 @@ export default async function ProjectsPage({ params }: PageProps) {
   return (
     <div className="flex flex-col flex-1 overflow-hidden">
       <Header title="Projects" />
-      <main className="flex-1 overflow-y-auto p-6">
+      <main className="flex-1 overflow-y-auto p-4 md:p-6">
         <ProjectsGrid projects={projects} workspaceId={params.workspaceId} />
       </main>
     </div>

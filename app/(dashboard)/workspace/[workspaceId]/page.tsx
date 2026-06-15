@@ -27,7 +27,7 @@ export default async function WorkspaceDashboardPage({ params }: PageProps) {
   return (
     <div className="flex flex-col flex-1 overflow-hidden">
       <Header title={`${workspace?.name ?? "Workspace"} Dashboard`} />
-      <main className="flex-1 overflow-y-auto p-6 space-y-6">
+      <main className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6">
         <DashboardStats analytics={analytics} />
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2 space-y-6">

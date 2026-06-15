@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(db),
   session: { strategy: "jwt" },
+  debug: process.env.NODE_ENV === "development" || process.env.NEXTAUTH_DEBUG === "true",
   pages: {
     signIn: "/login",
     error: "/login",
@@ -59,19 +60,27 @@ export const authOptions: NextAuthOptions = {
   },
   events: {
     async createUser({ user }) {
-      // Auto-create a personal workspace on first sign-up
       if (!user.email) return;
-      const slug = `${user.name?.toLowerCase().replace(/\s+/g, "-") ?? "workspace"}-${Math.random().toString(36).slice(2, 7)}`;
-      const workspace = await db.workspace.create({
-        data: {
-          name: `${user.name ?? "My"}'s Workspace`,
-          slug,
-          ownerId: user.id,
-        },
-      });
-      await db.workspaceMember.create({
-        data: { workspaceId: workspace.id, userId: user.id, role: "OWNER" },
-      });
+      try {
+        const safeName = (user.name ?? "workspace")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .slice(0, 40) || "workspace";
+        const slug = `${safeName}-${Math.random().toString(36).slice(2, 7)}`;
+        const workspace = await db.workspace.create({
+          data: {
+            name: `${user.name ?? "My"}'s Workspace`,
+            slug,
+            ownerId: user.id,
+          },
+        });
+        await db.workspaceMember.create({
+          data: { workspaceId: workspace.id, userId: user.id, role: "OWNER" },
+        });
+      } catch (err) {
+        console.error("[createUser event] workspace auto-create failed:", err);
+      }
     },
   },
 };

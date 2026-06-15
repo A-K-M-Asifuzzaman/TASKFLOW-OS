@@ -144,8 +144,9 @@ cp .env.example .env.local
 Edit `.env.local`:
 
 ```env
-# SQLite for local dev (no DB setup needed)
-DATABASE_URL="file:./dev.db"
+# Neon PostgreSQL (pooler URL for app, direct URL for migrations)
+DATABASE_URL="postgresql://neondb_owner:<pw>@ep-xxx-pooler.neon.tech/neondb?sslmode=require&channel_binding=require"
+DIRECT_URL="postgresql://neondb_owner:<pw>@ep-xxx.neon.tech/neondb?sslmode=require"
 
 NEXTAUTH_URL="http://localhost:3000"
 NEXTAUTH_SECRET="any-random-secret-at-least-32-characters-long"
@@ -239,7 +240,8 @@ Open [http://localhost:3000](http://localhost:3000)
 
    | Key | Value |
    |-----|-------|
-   | `DATABASE_URL` | Your Neon connection string from Step 1 |
+   | `DATABASE_URL` | Neon **pooler** URL (ends with `-pooler.neon.tech/...`) |
+   | `DIRECT_URL` | Neon **direct** URL (without `-pooler` in hostname) |
    | `NEXTAUTH_URL` | `https://your-app-name.vercel.app` |
    | `NEXTAUTH_SECRET` | Any 32+ character random string (generate: `openssl rand -base64 32`) |
    | `GOOGLE_CLIENT_ID` | From Step 2 (or leave blank) |

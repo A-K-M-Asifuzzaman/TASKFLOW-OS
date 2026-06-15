@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { generateSlug } from "@/lib/utils";
 import type { CreateWorkspaceInput, UpdateWorkspaceInput } from "@/lib/validations/workspace";
+import { createNotification } from "@/services/notification.service";
 
 export async function getUserWorkspaces(userId: string) {
   return db.workspace.findMany({
@@ -97,10 +98,24 @@ export async function inviteMember(
   });
   if (existing) throw new Error("User is already a member of this workspace.");
 
-  return db.workspaceMember.create({
-    data: { workspaceId, userId: invitee.id, role, invitedBy: inviterId },
-    include: { user: { select: { id: true, name: true, email: true, image: true } } },
+  const [member, workspace, inviter] = await Promise.all([
+    db.workspaceMember.create({
+      data: { workspaceId, userId: invitee.id, role, invitedBy: inviterId },
+      include: { user: { select: { id: true, name: true, email: true, image: true } } },
+    }),
+    db.workspace.findUnique({ where: { id: workspaceId }, select: { name: true } }),
+    db.user.findUnique({ where: { id: inviterId }, select: { name: true } }),
+  ]);
+
+  await createNotification({
+    type: "WORKSPACE_INVITE",
+    title: "You've been added to a workspace",
+    message: `${inviter?.name ?? "Someone"} added you to "${workspace?.name ?? "a workspace"}" as ${role.charAt(0) + role.slice(1).toLowerCase()}.`,
+    userId: invitee.id,
+    actorId: inviterId,
   });
+
+  return member;
 }
 
 export async function removeMember(workspaceId: string, actorId: string, targetUserId: string) {

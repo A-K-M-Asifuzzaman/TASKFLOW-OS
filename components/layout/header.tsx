@@ -73,7 +73,7 @@ export function Header({ title }: HeaderProps) {
             <div className="flex items-center justify-between px-2 py-1.5">
               <p className="text-sm font-semibold">Notifications</p>
               {unreadCount > 0 && (
-                <Link href="/notifications" className="text-xs text-primary hover:underline">
+                <Link href={workspaceId ? `/workspace/${workspaceId}/notifications` : "#"} className="text-xs text-primary hover:underline">
                   View all
                 </Link>
               )}

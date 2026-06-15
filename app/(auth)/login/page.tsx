@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,9 +14,20 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 
+const OAUTH_ERRORS: Record<string, string> = {
+  OAuthCallback: "Google sign-in failed — please try again.",
+  OAuthAccountNotLinked: "This email is already registered. Sign in with email & password instead.",
+  Callback: "Sign-in error — please try again.",
+  Default: "An error occurred. Please try again.",
+};
+
 export default function LoginPage() {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+  const urlError = searchParams.get("error");
+  const [error, setError] = useState<string | null>(
+    urlError ? (OAUTH_ERRORS[urlError] ?? OAUTH_ERRORS.Default) : null
+  );
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   const {
